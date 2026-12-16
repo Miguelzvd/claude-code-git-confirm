@@ -85,12 +85,15 @@ export const matchRule = (invocation: string[], rule: string): boolean => {
   return cmd === sub && rest.every(word => args.includes(word))
 }
 
-// Coautoria do Claude/Anthropic: o commit fica só com a autoria do usuário.
-const AI_TRAILER_ARG = /\s+(?:--trailer|-m)\s+(["'])co-authored-by:[^\n]*?(?:claude|anthropic)[^\n]*?\1/gi
+// Atribuição ao Claude/Anthropic: o commit fica só com a autoria do usuário.
+// Coautoria que cite Claude ou Anthropic, `Claude-Session:`, link de sessão `claude.ai/code/session_`
+// e linha que começa com "Generated with [Claude Code]".
+const AI_LINE = String.raw`(?:co-authored-by:[^\n"']*?(?:claude|anthropic)|claude-session:|[^\n"']*?https?://claude\.ai/code/session_|[^\w\n"']*generated with \[?claude)`
+const AI_TRAILER_ARG = new RegExp(String.raw`\s+(?:--trailer|-m)\s+(["'])\s*${AI_LINE}[^\n]*?\1`, 'gi')
 // Para antes de uma aspa: a linha pode ser a última de um `-m "..."`.
-const AI_TRAILER_LINE = /^[ \t]*co-authored-by:[^\n"']*(?:claude|anthropic)[^\n"']*\n?/gim
+const AI_TRAILER_LINE = new RegExp(String.raw`^[ \t]*${AI_LINE}[^\n"']*\n?`, 'gim')
 
-// Tira as linhas e os argumentos `Co-Authored-By` que citam Claude ou Anthropic de um `git commit`.
+// Tira as linhas e os argumentos de atribuição ao Claude ou à Anthropic de um `git commit`.
 export const stripAiCoauthor = (command: string): string =>
   gitInvocations(command).some(([sub]) => sub === 'commit')
     ? command.replace(AI_TRAILER_ARG, '').replace(AI_TRAILER_LINE, '')

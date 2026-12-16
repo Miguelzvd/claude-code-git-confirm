@@ -48,6 +48,25 @@ test('remove a coautoria do Claude e mantém a dos outros', async () => {
   expect(stripAiCoauthor('git commit -m x --trailer "Co-Authored-By: bot <ai@anthropic.com>" && git push')).toBe(
     'git commit -m x && git push',
   )
+  const session = [
+    'git commit -m "$(cat <<\'EOF\'',
+    'feat: x',
+    '',
+    'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>',
+    'Claude-Session: https://claude.ai/code/session_01ABC',
+    '🤖 Generated with [Claude Code](https://claude.com/claude-code)',
+    'EOF',
+    ')"',
+  ].join('\n')
+  expect(stripAiCoauthor(session)).toBe(['git commit -m "$(cat <<\'EOF\'', 'feat: x', '', 'EOF', ')"'].join('\n'))
+  expect(
+    stripAiCoauthor('git commit -m "feat: x" -m "Claude-Session: https://claude.ai/code/session_01ABC"'),
+  ).toBe('git commit -m "feat: x"')
+  expect(stripAiCoauthor('git commit -m x --trailer "Claude-Session: https://claude.ai/code/s"')).toBe(
+    'git commit -m x',
+  )
+  const body = 'git commit -m "fix: x" -m "- o link claude.ai/code e o texto Generated with ... Claude passavam"'
+  expect(stripAiCoauthor(body)).toBe(body)
   const notCommit = 'echo "Co-Authored-By: Claude <noreply@anthropic.com>" >> notes.txt'
   expect(stripAiCoauthor(notCommit)).toBe(notCommit)
 })
