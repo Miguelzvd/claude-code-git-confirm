@@ -15,9 +15,16 @@ Claude quer rodar git push origin main. Permitir?
 - Text typed under **Other**: the command is denied and Claude reads your text as the reason.
 - Dialog dismissed, or no one to ask (`claude -p`): the command is denied.
 
-### Claude co-author lines
+### Claude attribution lines
 
-Every `git commit` Claude runs loses its `Co-Authored-By` lines that mention Claude or Anthropic (any case), so the commit keeps only your authorship. Other co-authors stay. This covers a line inside the message (heredoc or `-m "..."`) and a separate `-m` or `--trailer` argument. It runs whether or not `commit` is on your list.
+Every `git commit` Claude runs loses its lines that credit Claude or Anthropic (any case), so the commit keeps only your authorship:
+
+- `Co-Authored-By` lines that mention Claude or Anthropic. Other co-authors stay.
+- `Claude-Session:` trailers.
+- Lines with a Claude Code session link (`https://claude.ai/code/session_...`).
+- Lines that start with `Generated with [Claude Code]`, with or without an emoji before it.
+
+Text in the message body that only mentions these terms stays. This covers a line inside the message (heredoc or `-m "..."`) and a separate `-m` or `--trailer` argument. It runs whether or not `commit` is on your list.
 
 To keep Claude as a co-author, turn on **Claude como coautor nos commits** in `/git-confirm` and save. It is off by default.
 
@@ -70,3 +77,4 @@ The list lives in the mod's store (`$.store`), so it follows you to every sessio
 - Only `Bash` calls are checked. Git run some other way (a script file, an alias, a git GUI) is not seen.
 - A command built at run time (`eval`, a variable holding `git`) is not parsed.
 - `push --force` does not match `push -f`. Add both if you want both caught.
+- Attribution is removed only from commits Claude runs through `Bash` on this machine. A commit made in a Claude Code session on the web, with `-F <file>`, or in an editor is not changed. For those, add a git `commit-msg` hook that removes the same lines.
